@@ -1,4 +1,5 @@
-// Use relative URL to work with Vite proxy and ngrok
+// In production (Vercel), frontend and backend are on the same domain.
+// In dev, we use a relative path so Vite's proxy handles it.
 const BASE_URL = '/api';
 
 export async function getDemoAnalysis() {
@@ -16,17 +17,22 @@ export async function getDemoAnalysis() {
 }
 
 export async function simulateScenario(baseData, adjustments) {
-  const response = await fetch(`${BASE_URL}/simulate`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ baseData, adjustments }),
-  });
-  if (!response.ok) {
-    throw new Error('Failed to simulate scenario');
+  try {
+    const response = await fetch(`${BASE_URL}/simulate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ baseData, adjustments }),
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to simulate scenario: ${response.status}`);
+    }
+    return response.json();
+  } catch (error) {
+    console.error('API Error:', error);
+    throw error;
   }
-  return response.json();
 }
 
 export function downloadESGReport() {

@@ -15,7 +15,7 @@ export default function Sidebar({ currentPage, onNavigate }) {
     { id: 'carbon-capture', label: 'Carbon Capture', icon: '🌱', path: '/carbon-capture' },
     { id: 'simulator', label: 'Simulator', icon: '🔬', path: '/simulator' },
     { id: 'reports', label: 'Reports', icon: '📄', path: '/reports' },
-    { id: 'calculator-marketplace', label: 'Calculator and Marketplace', icon: '🛒', path: null, disabled: false, comingSoon: false, externalUrl: 'http://localhost:3001/dashboard.html' }
+    { id: 'calculator-marketplace', label: 'Calculator and Marketplace', icon: '🛒', path: null, disabled: false, comingSoon: false, externalUrl: import.meta.env.VITE_CALCULATOR_URL || 'http://localhost:3001/dashboard.html' }
   ];
 
   // Update currentPage based on location

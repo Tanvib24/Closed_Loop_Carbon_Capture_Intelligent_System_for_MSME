@@ -10,7 +10,23 @@ const routes = require('./routes/routes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
+// On Vercel, frontend and backend share the same domain so CORS isn't needed
+// for production. We keep it permissive for local dev and ngrok.
+app.use(cors({
+  origin: function (origin, callback) {
+    // Allow same-origin, no-origin (curl/mobile), localhost, ngrok
+    if (
+      !origin ||
+      /localhost/.test(origin) ||
+      /\.vercel\.app$/.test(origin) ||
+      /\.ngrok-free\.app$/.test(origin)
+    ) {
+      return callback(null, true);
+    }
+    callback(new Error('Not allowed by CORS'));
+  },
+  credentials: true
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 

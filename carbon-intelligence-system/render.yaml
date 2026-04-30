@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: carbon-intelligence-system
+    env: static
+    staticPublishPath: public
+    buildCommand: echo "No build needed"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /login.html
