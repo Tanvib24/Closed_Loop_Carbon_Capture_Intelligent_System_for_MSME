@@ -9,6 +9,9 @@ const path = require('path');
 
 const LEDGER_PATH = path.join(__dirname, '../data/carbonLedger.json');
 
+// In-memory ledger for environments with read-only filesystems (e.g. Vercel)
+let inMemoryLedger = null;
+
 /**
  * Gets next certificate counter from ledger
  * @returns {number} Next certificate number
@@ -29,31 +32,42 @@ function generateHash(data) {
 }
 
 /**
- * Reads ledger from file
+ * Reads ledger — from memory if already loaded, otherwise from file
  * @returns {Array} Ledger blocks
  */
 function readLedger() {
+  if (inMemoryLedger !== null) {
+    return inMemoryLedger;
+  }
   try {
     if (!fs.existsSync(LEDGER_PATH)) {
-      return [];
+      inMemoryLedger = [];
+      return inMemoryLedger;
     }
     const data = fs.readFileSync(LEDGER_PATH, 'utf8');
-    return JSON.parse(data);
+    inMemoryLedger = JSON.parse(data);
+    return inMemoryLedger;
   } catch (error) {
-    return [];
+    inMemoryLedger = [];
+    return inMemoryLedger;
   }
 }
 
 /**
- * Writes ledger to file
+ * Writes ledger — tries disk first, falls back to in-memory only
  * @param {Array} ledger - Ledger blocks
  */
 function writeLedger(ledger) {
-  const dir = path.dirname(LEDGER_PATH);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  inMemoryLedger = ledger;
+  try {
+    const dir = path.dirname(LEDGER_PATH);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    fs.writeFileSync(LEDGER_PATH, JSON.stringify(ledger, null, 2), 'utf8');
+  } catch (error) {
+    // Read-only filesystem (e.g. Vercel) — ledger persists in memory for this invocation
   }
-  fs.writeFileSync(LEDGER_PATH, JSON.stringify(ledger, null, 2), 'utf8');
 }
 
 /**
