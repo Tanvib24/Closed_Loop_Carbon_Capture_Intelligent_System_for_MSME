@@ -1,11 +1,18 @@
-const BASE_URL = 'http://localhost:3000/api';
+// Use relative URL to work with Vite proxy and ngrok
+const BASE_URL = '/api';
 
 export async function getDemoAnalysis() {
-  const response = await fetch(`${BASE_URL}/demo-analysis`);
-  if (!response.ok) {
-    throw new Error('Failed to fetch demo analysis');
+  try {
+    const response = await fetch(`${BASE_URL}/demo-analysis`);
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed to fetch demo analysis: ${response.status} - ${errorText}`);
+    }
+    return response.json();
+  } catch (error) {
+    console.error('API Error:', error);
+    throw error;
   }
-  return response.json();
 }
 
 export async function simulateScenario(baseData, adjustments) {

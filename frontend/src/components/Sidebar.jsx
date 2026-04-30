@@ -1,9 +1,10 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function Sidebar({ currentPage, onNavigate }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: '📊', path: '/dashboard' },
@@ -28,6 +29,9 @@ export default function Sidebar({ currentPage, onNavigate }) {
   const handleNavigation = (item) => {
     if (item.disabled) return;
     
+    // Close mobile menu on navigation
+    setMobileMenuOpen(false);
+    
     // Handle external link for calculator-marketplace
     if (item.id === 'calculator-marketplace' && item.externalUrl) {
       window.location.href = item.externalUrl;
@@ -40,8 +44,34 @@ export default function Sidebar({ currentPage, onNavigate }) {
     }
   };
 
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+  };
+
   return (
-    <aside className="sidebar">
+    <>
+      {/* Mobile menu toggle button */}
+      <button 
+        className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`}
+        onClick={toggleMobileMenu}
+        aria-label="Toggle menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      {/* Mobile overlay */}
+      <div 
+        className={`mobile-overlay ${mobileMenuOpen ? 'active' : ''}`}
+        onClick={closeMobileMenu}
+      ></div>
+
+      <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
       <div className="sidebar-header">
         <div className="logo">🌱</div>
         <h2 className="sidebar-title">CarbonSetu</h2>
@@ -69,5 +99,6 @@ export default function Sidebar({ currentPage, onNavigate }) {
         </div>
       </div>
     </aside>
+    </>
   );
 }
