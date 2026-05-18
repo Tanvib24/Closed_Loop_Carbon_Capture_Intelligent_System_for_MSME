@@ -9,7 +9,7 @@ A full-stack carbon analytics and intelligence platform with React frontend and 
 
 ## Quick Start
 
-### 1. Install Backend Dependencies
+### 1. Install Backend Dependency
 
 ```cmd
 npm install
